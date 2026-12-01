@@ -3,7 +3,7 @@ import {
   CheckCircle, ArrowRight, ArrowLeft, Shield, AlertCircle, Sparkles, Loader2, X
 } from 'lucide-react';
 import { findLanguage } from '../../utils/languages';
-import { createCheckout, setupPrice } from '../../lib/onvivoCheckout';
+import { checkoutEnabled, createCheckout, setupPrice } from '../../lib/onvivoCheckout';
 
 const STEP_CONFIG = [
   { number: 1, label: 'Paso 1 de 5: Dispositivos', percent: 20 },
@@ -117,7 +117,7 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({ isOpen, onClose }) => 
   };
 
   const handleMercadoPagoCheckout = async () => {
-    if (submitting.current || !isValidEmail(email)) return;
+    if (!checkoutEnabled || submitting.current || !isValidEmail(email)) return;
     submitting.current = true;
     setIsSubmitting(true);
     setCheckoutError('');
@@ -478,7 +478,9 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({ isOpen, onClose }) => 
                   Tu Perfil Onvivo está Listo
                 </h3>
                 <p className="text-xs text-white/60 font-grotesk">
-                  Revisá tu configuración y pagá con Mercado Pago. Te enviaremos la guía cuando tu acceso esté listo.
+                  {checkoutEnabled
+                    ? 'Revisá tu configuración y pagá con Mercado Pago. Te enviaremos la guía cuando tu acceso esté listo.'
+                    : 'Revisá tu configuración. El pago online todavía no está habilitado.'}
                 </p>
               </div>
 
@@ -548,7 +550,7 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({ isOpen, onClose }) => 
                 <button
                   type="button"
                   onClick={handleMercadoPagoCheckout}
-                  disabled={isSubmitting}
+                  disabled={!checkoutEnabled || isSubmitting}
                   className="btn-neon w-full py-3.5 px-6 rounded-2xl text-[#050510] font-black text-sm sm:text-base uppercase tracking-wider text-center font-display shadow-[0_0_35px_rgba(0,240,255,0.4)] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {isSubmitting ? (
