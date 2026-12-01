@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   CheckCircle, ArrowRight, ArrowLeft, Shield, AlertCircle, Sparkles, Loader2, X
 } from 'lucide-react';
 import { findLanguage } from '../../utils/languages';
+import { createCheckout, setupPrice } from '../../lib/onvivoCheckout';
 
 const STEP_CONFIG = [
   { number: 1, label: 'Paso 1 de 5: Dispositivos', percent: 20 },
@@ -35,8 +36,10 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({ isOpen, onClose }) => 
   const [customLangError, setCustomLangError] = useState('');
   const [genres, setGenres] = useState<string[]>(['cinema', 'series', 'anime']);
   const [email, setEmail] = useState('');
-  const [orderId, setOrderId] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [checkoutError, setCheckoutError] = useState('');
+  const attempt = useRef<{ details: string; reference: string } | null>(null);
+  const submitting = useRef(false);
 
   // Lock body scroll on modal open & Escape key listener
   useEffect(() => {
@@ -54,18 +57,6 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({ isOpen, onClose }) => 
       document.body.style.overflow = '';
     }
   }, [isOpen, onClose]);
-
-  // Generar ID de Orden Alfanumérico Único una sola vez
-  useEffect(() => {
-    if (!orderId) {
-      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-      let res = 'ONV-';
-      for (let i = 0; i < 6; i++) {
-        res += chars.charAt(Math.floor(Math.random() * chars.length));
-      }
-      setOrderId(res);
-    }
-  }, [orderId]);
 
   if (!isOpen) return null;
 
@@ -125,55 +116,22 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({ isOpen, onClose }) => 
     setStep((s) => Math.max(s - 1, 1));
   };
 
-  // Guardar Orden en Firestore e ir a Polar.sh
-  const handlePolarCheckout = async () => {
+  const handleMercadoPagoCheckout = async () => {
+    if (submitting.current || !isValidEmail(email)) return;
+    submitting.current = true;
     setIsSubmitting(true);
+    setCheckoutError('');
     try {
-      const url = `https://firestore.googleapis.com/v1/projects/propeller-hub-7/databases/(default)/documents/orders/${orderId}`;
-      const payload = {
-        fields: {
-          orderId: { stringValue: orderId },
-          customerEmail: { stringValue: email.trim().toLowerCase() },
-          status: { stringValue: 'PENDING_PAYMENT' },
-          serviceType: { stringValue: 'Asistencia Tecnica y Setup Multimedia' },
-          devices: {
-            arrayValue: {
-              values: devices.map((d) => ({ stringValue: d })),
-            },
-          },
-          selectedLanguages: { stringValue: selectedLanguages.join(', ') },
-          categories: {
-            arrayValue: {
-              values: genres.map((g) => ({ stringValue: g })),
-            },
-          },
-          gateway: { stringValue: 'polar.sh' },
-          price: { stringValue: '65€' },
-          created_at: { stringValue: new Date().toISOString() },
-          updated_at: { stringValue: new Date().toISOString() },
-        },
-      };
-
-      await fetch(url, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-
-      // Redirigir a Polar.sh
-      const baseUrl = import.meta.env.VITE_POLAR_CHECKOUT_URL || 'https://polar.sh/onvivo/setup-pack';
-      const params = new URLSearchParams({
-        customer_email: email.trim().toLowerCase(),
-        order_id: orderId,
-        languages: selectedLanguages.join(','),
-        devices: devices.join(','),
-        ref: 'onvivo_wizard',
-      });
-
-      window.location.href = `${baseUrl}?${params.toString()}`;
-    } catch (err) {
-      console.error('Error al registrar la orden:', err);
-      alert('Hubo un problema al preparar tu orden. Por favor intenta nuevamente.');
+      const details = { email: email.trim().toLowerCase(), devices, languages: selectedLanguages, categories: genres };
+      const serialized = JSON.stringify(details);
+      if (attempt.current?.details !== serialized) {
+        attempt.current = { details: serialized, reference: crypto.randomUUID() };
+      }
+      const url = await createCheckout({ ...details, reference: attempt.current.reference });
+      window.location.assign(url);
+    } catch {
+      setCheckoutError('No pudimos abrir Mercado Pago. Volvé a intentar.');
+      submitting.current = false;
       setIsSubmitting(false);
     }
   };
@@ -509,7 +467,7 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({ isOpen, onClose }) => 
             </div>
           )}
 
-          {/* STEP 5: Resumen & Checkout Polar.sh */}
+          {/* Paso 5: resumen y pago */}
           {step === 5 && (
             <div className="space-y-5">
               <div>
@@ -520,7 +478,7 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({ isOpen, onClose }) => 
                   Tu Perfil Onvivo está Listo
                 </h3>
                 <p className="text-xs text-white/60 font-grotesk">
-                  Revisa tu resumen y confirma el pago seguro mediante Polar.sh para recibir tu entrega digital inmediata.
+                  Revisá tu configuración y pagá con Mercado Pago. Te enviaremos la guía cuando tu acceso esté listo.
                 </p>
               </div>
 
@@ -532,9 +490,6 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({ isOpen, onClose }) => 
                       <span className="text-xs font-mono uppercase text-[#00F0FF] font-bold tracking-wider">
                         Servicio Seleccionado
                       </span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/10 text-[#00F0FF] border border-cyan-500/30">
-                        {orderId}
-                      </span>
                     </div>
                     <div className="text-base font-black text-white uppercase tracking-tight font-display">
                       Pack Setup Onvivo · Asistencia Técnica
@@ -542,7 +497,7 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({ isOpen, onClose }) => 
                   </div>
                   <div className="text-left sm:text-right">
                     <div className="text-2xl font-black text-[#00FF85] font-display">
-                      65€ <span className="text-xs text-white/40 font-normal">/ 75$</span>
+                      {setupPrice}
                     </div>
                     <div className="text-[10px] text-white/50 font-mono">Pago único por instalación y puesta a punto</div>
                   </div>
@@ -582,35 +537,34 @@ export const SetupWizard: React.FC<SetupWizardProps> = ({ isOpen, onClose }) => 
                   </div>
                   <div className="flex items-center gap-2 text-white/90">
                     <span className="text-[#00FF85] font-bold">✓</span>
-                    <span>Despacho automático por correo en menos de 60 segundos tras el pago</span>
+                    <span>Entrega por correo tras la acreditación y configuración</span>
                   </div>
                 </div>
               </div>
 
               {/* Checkout Action Button */}
               <div className="pt-1 flex flex-col items-center gap-2.5">
+                {checkoutError && <p role="alert" className="text-sm text-red-300">{checkoutError}</p>}
                 <button
                   type="button"
-                  onClick={handlePolarCheckout}
+                  onClick={handleMercadoPagoCheckout}
                   disabled={isSubmitting}
                   className="btn-neon w-full py-3.5 px-6 rounded-2xl text-[#050510] font-black text-sm sm:text-base uppercase tracking-wider text-center font-display shadow-[0_0_35px_rgba(0,240,255,0.4)] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {isSubmitting ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Conectando con Pasarela Polar...</span>
+                      <span>Abriendo Mercado Pago…</span>
                     </>
                   ) : (
                     <>
-                      <span>Proceder al Pago Seguro — 65€</span>
+                      <span>Pagar con Mercado Pago · {setupPrice}</span>
                       <ArrowRight className="w-4 h-4" />
                     </>
                   )}
                 </button>
                 <div className="flex flex-wrap items-center justify-center gap-3 text-[10px] text-white/50 font-mono">
-                  <span className="flex items-center gap-1 text-[#00FF85]">🔒 Checkout Seguro Polar.sh</span>
-                  <span>•</span>
-                  <span>💳 Apple Pay, Google Pay y Tarjeta</span>
+                  <span className="flex items-center gap-1 text-[#00FF85]">🔒 Pago seguro con Mercado Pago</span>
                   <span>•</span>
                   <span>⚡ Despacho automático digital</span>
                 </div>

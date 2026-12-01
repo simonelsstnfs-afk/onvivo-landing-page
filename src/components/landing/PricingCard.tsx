@@ -54,8 +54,7 @@ export const PricingCard: React.FC<PricingCardProps> = ({ onOpenWizard }) => {
             <div className="text-left sm:text-right">
               <div className="flex items-baseline sm:justify-end gap-2">
                 <span className="text-sm line-through text-white/40 font-mono">120€</span>
-                <span className="text-5xl sm:text-6xl font-black text-white font-display tracking-tight">65€</span>
-                <span className="text-sm font-mono text-white/60">/ 75$</span>
+                <span className="text-5xl sm:text-6xl font-black text-white font-display tracking-tight">ARS 55.000</span>
               </div>
               <div className="text-xs font-mono text-[#00FF85] font-bold mt-1 uppercase tracking-wider">
                 Pago único por instalación y puesta a punto
@@ -127,13 +126,13 @@ export const PricingCard: React.FC<PricingCardProps> = ({ onOpenWizard }) => {
               onClick={handleAction}
               className="btn-neon w-full py-4 px-8 rounded-2xl text-[#050510] font-black text-base sm:text-lg uppercase tracking-wider text-center font-display cursor-pointer"
             >
-              Configurar y Contratar Setup — 65€
+              Configurar y Contratar Setup — ARS 55.000
             </button>
 
             <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-white/50 font-mono">
               <span className="flex items-center gap-1.5 text-[#00FF85]">
                 <Shield className="w-4 h-4" />
-                Checkout Seguro SSL vía Polar.sh
+                Checkout Seguro SSL vía Mercado Pago
               </span>
               <span>•</span>
               <span>Apple Pay / Google Pay / Tarjeta</span>

@@ -112,7 +112,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenWizard }) => {
               <Zap className="w-3.5 h-3.5" />
               <span>Configurar Ahora</span>
               <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded bg-black/30 text-[10px] text-white">
-                65€
+                ARS 55.000
               </span>
             </button>
 
@@ -154,7 +154,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenWizard }) => {
                 onClick={() => scrollToSection('pricing')}
                 className="text-left px-4 py-3 rounded-xl text-sm font-bold uppercase tracking-wider text-white hover:bg-white/5 transition-colors cursor-pointer"
               >
-                Tarifa 65€
+                Tarifa ARS 55.000
               </button>
               <button
                 onClick={handleWizardClick}
@@ -175,7 +175,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenWizard }) => {
                   className="w-full flex items-center justify-center gap-2 py-3 rounded-xl btn-neon text-[#050510] font-black text-xs uppercase tracking-wider font-mono shadow-lg cursor-pointer"
                 >
                   <Zap className="w-4 h-4" />
-                  <span>Configurar Pantalla — 65€</span>
+                  <span>Configurar Pantalla — ARS 55.000</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
                 <Link

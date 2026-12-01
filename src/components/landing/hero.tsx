@@ -70,7 +70,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenWizard }) => {
                 <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
               </span>
               <span className="text-[11px] text-white/60 group-hover:text-[#050510]/80 font-mono mt-0.5 transition-colors duration-300">
-                65€ pago único • Instalación y puesta a punto
+                ARS 55.000 pago único • Instalación y puesta a punto
               </span>
             </div>
           </button>

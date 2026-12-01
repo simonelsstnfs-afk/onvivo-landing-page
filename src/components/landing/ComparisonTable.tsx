@@ -92,7 +92,7 @@ export const ComparisonTable: React.FC<ComparisonTableProps> = ({ onOpenWizard }
                   <td className="py-4 px-6 bg-cyan-500/[0.03] border-l border-r border-cyan-500/20 text-[#00F0FF] font-bold font-display text-base">
                     <div className="flex items-center gap-2">
                       <span className="text-[#00FF85]">✓</span>
-                      <span>65€ (Pago único Lifetime)</span>
+                      <span>ARS 55.000 (Pago único Lifetime)</span>
                     </div>
                   </td>
                 </tr>
@@ -205,7 +205,7 @@ export const ComparisonTable: React.FC<ComparisonTableProps> = ({ onOpenWizard }
               onClick={handleAction}
               className="btn-neon inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-[#050510] text-xs font-black uppercase tracking-wider font-mono shadow-lg cursor-pointer"
             >
-              <span>Activar Mi Ahorro Ahora — 65€</span>
+              <span>Activar Mi Ahorro Ahora — ARS 55.000</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>

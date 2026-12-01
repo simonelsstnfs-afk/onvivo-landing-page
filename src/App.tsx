@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from "./context/AuthContext";
 
 // Vistas
 import LandingPage from "./components/LandingPage";
+import { PaymentStatus } from "./components/landing/PaymentStatus";
 import Login from "./components/Login";
 import PartnerDashboard from "./components/PartnerDashboard";
 import AdminDashboard from "./components/AdminDashboard";
@@ -35,6 +36,7 @@ function ProtectedRoute({ children, allowedRoles }: { children: React.ReactNode;
 }
 
 export default function App() {
+  if (window.location.pathname === '/pago') return <PaymentStatus />;
   return (
     <AuthProvider>
       <HashRouter>

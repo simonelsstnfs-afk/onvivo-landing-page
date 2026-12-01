@@ -182,7 +182,7 @@ export const BentoFeatures: React.FC<BentoFeaturesProps> = ({ onOpenWizard }) =>
                 Puesta a Punto Llave en Mano
               </h3>
               <p className="text-sm sm:text-base text-white/60 leading-relaxed mb-6 font-grotesk">
-                Servicio de configuración técnica y soporte personalizado (pago único por instalación y puesta a punto de 65€). Centraliza y organiza la gestión de tu centro multimedia en todos tus dispositivos.
+                Servicio de configuración técnica y soporte personalizado (pago único por instalación y puesta a punto de ARS 55.000). Centraliza y organiza la gestión de tu centro multimedia en todos tus dispositivos.
               </p>
             </div>
 
@@ -192,7 +192,7 @@ export const BentoFeatures: React.FC<BentoFeaturesProps> = ({ onOpenWizard }) =>
                 <div className="text-3xl sm:text-4xl font-black text-[#00FF85] font-display">&gt; 650€</div>
                 <div>
                   <div className="text-xs font-bold uppercase text-white font-grotesk">Ahorro Anual Estimado</div>
-                  <div className="text-[11px] text-white/50 font-mono">720€ tradicional vs 65€ pago único</div>
+                  <div className="text-[11px] text-white/50 font-mono">Pago único por la instalación</div>
                 </div>
               </div>
               <button
